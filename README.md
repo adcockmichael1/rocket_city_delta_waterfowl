@@ -14,6 +14,7 @@ Everything that changes year to year lives in **`js/config.js`**:
 - `events`: chapter event cards.
 - `sponsors`: sponsor names and logos by tier.
 - `spots`: pins on the North Alabama flyway map.
+- `media`: the hero video, photos, alt text, and credits. Photo slots stay hidden until their file exists in `assets/media/`.
 
 Search for `PLACEHOLDER` to find every value that still needs real chapter info.
 
@@ -22,7 +23,7 @@ Search for `PLACEHOLDER` to find every value that still needs real chapter info.
 Built to the Delta Waterfowl Brand Style Guide (2023 v2.0):
 
 - Primary colors are #202945 and #006aa7, with the secondary palette used only as accents.
-- Headlines use Source Sans, with Caslon as the serif accent.
+- Headlines use Libre Franklin, a free stand-in for the Franklin Gothic in the guide. Body text is Source Sans, and Libre Caslon is the serif accent (standing in for Adobe Caslon).
 - Pages use black text on a white background, and every image has alt text.
 - There are no glow effects or flashy animation.
 - The four pillars appear in the official order: Duck Production, Habitat Conservation, Research and Education, HunteR3.

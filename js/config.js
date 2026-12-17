@@ -24,6 +24,9 @@ window.SITE = {
       { src: "assets/media/08-harvest.jpg", alt: "A smiling hunter and his yellow Labrador beside four teal laid neatly side by side on a truck tailgate in a North Alabama field at sunrise.", credit: "AI" }
     ],
     youth: { src: "assets/media/05-youth-blind.jpg", alt: "A smiling boy in camouflage sits in a duck blind beside his dad, who points out decoys on the water in a flooded North Alabama backwater.", credit: "AI" },
+    // Full-width image bands.
+    missionBand: { src: "assets/media/rcdw-hero-still-flush.jpg", alt: "" },
+    banquetBand: { src: "assets/media/rcdw-hero-still-landing.jpg", alt: "Mallards landing among decoys on a misty North Alabama backwater at dawn.", credit: "AI" },
     aiNote: "Illustrative image generated with AI (Grok). Not a photo of chapter members or events."
   },
 
@@ -35,7 +38,9 @@ window.SITE = {
     venue: "Huntsville, AL · Venue TBA", // PLACEHOLDER
     calendarTitle: "Rocket City Delta Waterfowl Banquet",
     calendarLocation: "Huntsville, AL",
-    durationHours: 4
+    durationHours: 4,
+    // What a typical banquet night includes. Edit to match your real schedule.
+    night: ["Doors and social hour", "Dinner", "Silent auction", "Live auction"]
   },
 
   links: {
@@ -44,14 +49,13 @@ window.SITE = {
     donate: "https://deltawaterfowl.org"   // PLACEHOLDER: donation page
   },
 
-  // Chapter events. Dates are free text so "TBA" works.
+  // Chapter events, listed in order. "when" is free text so "TBA" works.
   events: [
     {
       title: "Annual Rocket City Banquet",
       when: "Spring 2027 · Date TBA",
       where: "Huntsville, AL",
       blurb: "Dinner, live and silent auctions, and a room full of North Alabama duck hunters. Our biggest night of the year.",
-      image: { src: "assets/media/03-banquet-details-auction.jpg", alt: "Silent auction table with a hand-carved duck decoy, framed waterfowl prints, wooden duck calls and blank bid sheets.", credit: "AI" },
       cta: { label: "Get Tickets", link: "tickets" }
     },
     {
@@ -66,7 +70,6 @@ window.SITE = {
       when: "Date TBA",
       where: "North Alabama",
       blurb: "Helping first-time and young hunters learn the basics of waterfowl hunting, safety, and ethics.",
-      image: { src: "assets/media/05-youth-gun-safety.jpg", alt: "An adult mentor guides a smiling teen hunter in a harvested field as they hold a shotgun action open with the muzzle pointed safely up.", credit: "AI" },
       cta: { label: "Get Updates", prefill: "general" }
     }
   ],

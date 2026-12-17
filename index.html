@@ -8,17 +8,24 @@
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital@0;1&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;1,400&family=Libre+Franklin:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <div class="utility">
+    <div class="wrap utility-inner">
+      <span>Huntsville, Alabama</span>
+      <a href="https://deltawaterfowl.org" rel="noopener" target="_blank">A chapter of Delta Waterfowl</a>
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#top" aria-label="Rocket City Chapter home">
-        <span class="brand-name">Delta Waterfowl</span>
-        <span class="brand-sub">Rocket City Chapter · Huntsville, AL</span>
+      <a class="brand" href="#top">
+        <span class="brand-sub">Delta Waterfowl</span>
+        <span class="brand-name">Rocket City Chapter</span>
       </a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">
         <span class="visually-hidden">Menu</span>
@@ -26,12 +33,12 @@
       </button>
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <a href="#banquet">Banquet</a>
-        <a href="#about">About Delta</a>
-        <a href="#flyway">North Alabama Flyway</a>
+        <a href="#about">Our Work</a>
+        <a href="#flyway">Flyway</a>
+        <a href="#events">Events</a>
         <a href="#sponsors">Sponsors</a>
         <a href="#volunteer">Get Involved</a>
-        <a href="#contact">Contact</a>
-        <a class="btn btn-small" href="#tickets" data-link="tickets">Get Tickets</a>
+        <a class="btn btn-small" href="#banquet" data-link="tickets">Tickets</a>
       </nav>
     </div>
   </header>
@@ -43,13 +50,18 @@
              poster="assets/media/rcdw-hero-poster.jpg" aria-hidden="true" data-hero-video></video>
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="wrap hero-overlay">
-        <p class="eyebrow eyebrow-light">Huntsville, Alabama</p>
-        <h1>More ducks. More duck hunters. Launched from the Rocket City.</h1>
+        <h1>More ducks.<br>More duck hunters.</h1>
+        <p class="hero-sub">North Alabama's chapter of Delta Waterfowl, based in the Rocket City.</p>
         <div class="hero-actions">
-          <a class="btn" href="#tickets" data-link="tickets">Get Banquet Tickets</a>
-          <a class="btn btn-ghost" href="#" data-link="join">Become a Member</a>
+          <a class="btn" href="#banquet" data-link="tickets">Banquet Tickets</a>
+          <a class="text-link text-link-light" href="#" data-link="join">Become a member<span aria-hidden="true">→</span></a>
         </div>
       </div>
+      <a class="hero-event" href="#banquet">
+        <span class="hero-event-label">Next up</span>
+        <span class="hero-event-title">Annual Banquet</span>
+        <span class="hero-event-date" data-field="banquet.dateLabel">Date TBA</span>
+      </a>
       <button class="hero-toggle" type="button" data-hero-toggle aria-pressed="false">Pause video</button>
     </section>
 
@@ -61,98 +73,76 @@
                alt="Delta Waterfowl Rocket City Chapter logo: a duck in flight and a launching rocket inside the outline of Alabama, above the Delta Waterfowl wordmark">
         </div>
         <div class="intro-copy">
-          <h2>The North Alabama chapter of Delta Waterfowl</h2>
-          <p class="lede">We're the Huntsville-based chapter of Delta Waterfowl, The Duck Hunters Organization™. Every dollar raised at our events goes to work producing ducks and securing the future of waterfowl hunting.</p>
-          <a class="btn btn-outline" href="#about">What Delta Does</a>
+          <p class="lede-serif">We're a group of Huntsville-area duck hunters raising money for Delta Waterfowl, The Duck Hunters Organization™.</p>
+          <p>Most of the ducks we hunt on the Tennessee River and Lake Guntersville are hatched up north on the breeding grounds. Delta works there to put more of them in the sky. Our banquet and events fund that work, and help bring new hunters into the marsh here at home.</p>
+          <a class="text-link" href="#about">How Delta puts ducks in the sky<span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
 
-    <!-- COUNTDOWN -->
-    <section class="countdown" id="banquet" aria-labelledby="banquet-title">
-      <div class="wrap countdown-inner">
-        <div class="countdown-head">
-          <p class="eyebrow eyebrow-light">Annual Banquet</p>
-          <h2 id="banquet-title" class="countdown-title">Launch Countdown</h2>
-          <p class="countdown-meta">
-            <span data-field="banquet.dateLabel">Date TBA</span>
-            <span aria-hidden="true">·</span>
-            <span data-field="banquet.venue">Venue TBA</span>
-          </p>
-        </div>
-        <div class="clock" role="timer" aria-live="off" aria-label="Time until the banquet">
-          <div class="unit"><span class="num" data-unit="days">--</span><span class="lbl">Days</span></div>
-          <div class="unit"><span class="num" data-unit="hours">--</span><span class="lbl">Hours</span></div>
-          <div class="unit"><span class="num" data-unit="minutes">--</span><span class="lbl">Min</span></div>
-          <div class="unit"><span class="num" data-unit="seconds">--</span><span class="lbl">Sec</span></div>
-        </div>
-        <p class="clock-status" data-countdown-status>T-minus and counting.</p>
-      </div>
-
-      <!-- Mission checklist -->
-      <div class="wrap">
-        <div class="checklist" id="tickets">
-          <div class="checklist-intro">
-            <h3>Pre-launch checklist</h3>
-            <p>Tick these off and you're cleared for banquet night. We'll keep track on this device so you can come back to it.</p>
-            <div class="progress" aria-hidden="true"><div class="progress-bar" data-progress></div></div>
-            <p class="progress-label" data-progress-label>0 of 5 complete</p>
-          </div>
-          <ul class="checklist-items">
-            <li><label><input type="checkbox" data-check="tickets"> <span><strong>Buy your tickets.</strong> Single, couple, and table packages. <a href="#" data-link="tickets">Ticket page</a></span></label></li>
-            <li><label><input type="checkbox" data-check="member"> <span><strong>Renew your Delta membership.</strong> Many banquet tickets include one. <a href="#" data-link="join">Join or renew</a></span></label></li>
-            <li><label><input type="checkbox" data-check="crew"> <span><strong>Bring your hunting crew.</strong> Fill a table with the folks you share a blind with.</span></label></li>
-            <li><label><input type="checkbox" data-check="youth"> <span><strong>Sign up a young hunter.</strong> Youth tickets keep the next generation in the marsh.</span></label></li>
-            <li><label><input type="checkbox" data-check="calendar"> <span><strong>Put it on the calendar.</strong> <a href="#" data-ics>Download the calendar file</a></span></label></li>
-          </ul>
-        </div>
+    <!-- MISSION BAND -->
+    <section class="band" aria-labelledby="mission-title" data-band="missionBand">
+      <div class="band-shade" aria-hidden="true"></div>
+      <div class="wrap band-inner">
+        <h2 id="mission-title" class="visually-hidden">Our mission</h2>
+        <blockquote class="mission">
+          <p>To produce ducks and secure the future of waterfowl hunting.</p>
+          <footer>The Delta Waterfowl mission</footer>
+        </blockquote>
       </div>
     </section>
 
-    <!-- ABOUT / MISSION -->
+    <!-- ABOUT / PILLARS -->
     <section class="section" id="about" aria-labelledby="about-title">
       <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">About Delta Waterfowl</p>
-          <h2 id="about-title">The Duck Hunters Organization™</h2>
+        <div class="split-head">
+          <h2 id="about-title">Our work</h2>
+          <p>Delta Waterfowl was founded at the famed Delta Marsh in Manitoba and runs its U.S. operation out of Bismarck, North Dakota. Its work rests on four pillars. Its vision: <em>abundant waterfowl and endless opportunities for hunters.</em></p>
         </div>
-        <div class="about-grid">
-          <div class="about-copy">
-            <p>Delta Waterfowl is a leading conservation group founded at the famed Delta Marsh in Manitoba, with U.S. headquarters in Bismarck, North Dakota. Delta works to produce ducks through intensive management and conservation of breeding duck habitat. It conducts vital waterfowl research, works to recruit, retain, and reactivate hunters, and protects and promotes quality hunting access.</p>
-            <p>The Rocket City Chapter brings that work home to North Alabama. Our volunteers host fundraising events, introduce new hunters to the sport, and connect Huntsville-area duck hunters with the people doing the science on the breeding grounds.</p>
-          </div>
-          <div class="mission-cards">
-            <div class="mission-card">
-              <h3>Our Mission</h3>
-              <p class="quote">To produce ducks and secure the future of waterfowl hunting</p>
-            </div>
-            <div class="mission-card">
-              <h3>Our Vision</h3>
-              <p class="quote">Abundant waterfowl and endless opportunities for hunters</p>
-            </div>
-          </div>
-        </div>
+        <ol class="pillars">
+          <li>
+            <span class="pnum">01</span>
+            <h3>Duck Production</h3>
+            <p>Intensive management on the breeding grounds so more hens nest and more ducklings make it to the fall flight.</p>
+          </li>
+          <li>
+            <span class="pnum">02</span>
+            <h3>Habitat Conservation</h3>
+            <p>Protecting the wetlands and grasslands where ducks nest, so there's somewhere to raise the next generation.</p>
+          </li>
+          <li>
+            <span class="pnum">03</span>
+            <h3>Research and Education</h3>
+            <p>Science first. Delta's research shapes how ducks are managed and gets shared with hunters, landowners, and agencies.</p>
+          </li>
+          <li>
+            <span class="pnum">04</span>
+            <h3>HunteR3</h3>
+            <p>Recruit, retain, and reactivate hunters, and protect and promote quality hunting access.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
 
-        <!-- Pillars (order per Delta brand guide) -->
-        <div class="pillars" role="tablist" aria-label="Delta Waterfowl's four pillars">
-          <button role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true"><span class="pnum">01</span>Duck Production</button>
-          <button role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1"><span class="pnum">02</span>Habitat Conservation</button>
-          <button role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1"><span class="pnum">03</span>Research and Education</button>
-          <button role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1"><span class="pnum">04</span>HunteR3</button>
+    <!-- BANQUET -->
+    <section class="banquet" id="banquet" aria-labelledby="banquet-title">
+      <div class="banquet-photo" data-band="banquetBand" aria-hidden="true"></div>
+      <div class="banquet-body">
+        <p class="label">Annual Banquet</p>
+        <h2 id="banquet-title" class="banquet-date" data-banquet-date>Date TBA</h2>
+        <p class="banquet-meta" data-field="banquet.venue">Huntsville, AL · Venue TBA</p>
+        <p>Our biggest night of the year, and the main way we raise money for Delta. Bring your hunting buddies, fill a table, and bid on gear, art, and hunts.</p>
+        <ul class="night" data-night></ul>
+        <div class="countdown" role="timer" aria-label="Time until the banquet">
+          <div><span class="num" data-unit="days">--</span><span class="lbl">days</span></div>
+          <div><span class="num" data-unit="hours">--</span><span class="lbl">hrs</span></div>
+          <div><span class="num" data-unit="minutes">--</span><span class="lbl">min</span></div>
+          <div><span class="num" data-unit="seconds">--</span><span class="lbl">sec</span></div>
         </div>
-        <div class="pillar-panels">
-          <div role="tabpanel" id="panel-1" aria-labelledby="tab-1">
-            <p>Delta puts more ducks in the sky through intensive management on the breeding grounds, putting more nesting hens in a position to raise their broods. The ducks that winter on the Tennessee River and Lake Guntersville start out up north, so this work reaches our blinds here in North Alabama.</p>
-          </div>
-          <div role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
-            <p>Breeding duck habitat is the foundation of everything. Delta works to conserve the wetlands and grasslands where ducks nest, so there is somewhere for hens to raise the next fall flight.</p>
-          </div>
-          <div role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
-            <p>Delta was built on science. Its research guides how ducks are managed and shares what works with hunters, landowners, and wildlife agencies.</p>
-          </div>
-          <div role="tabpanel" id="panel-4" aria-labelledby="tab-4" hidden>
-            <p>Recruit, retain, and reactivate. HunteR3 is about bringing new people into duck hunting, keeping current hunters in the field, and welcoming back those who've stepped away. It also covers protecting and promoting quality hunting access.</p>
-          </div>
+        <p class="countdown-status" data-countdown-status></p>
+        <div class="banquet-actions">
+          <a class="btn btn-light" href="#" data-link="tickets">Get Tickets</a>
+          <a class="text-link text-link-light" href="#" data-ics>Add to calendar</a>
         </div>
       </div>
     </section>
@@ -168,10 +158,9 @@
     <!-- FLYWAY MAP -->
     <section class="section section-alt" id="flyway" aria-labelledby="flyway-title">
       <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">Our Backyard</p>
-          <h2 id="flyway-title">The North Alabama Flyway</h2>
-          <p class="section-lede">Huntsville sits right on the Tennessee River, where wintering ducks stack up on the refuges, reservoirs, and WMAs of the Tennessee Valley. Pick a spot on the map to learn about it.</p>
+        <div class="split-head">
+          <h2 id="flyway-title">The North Alabama flyway</h2>
+          <p>Huntsville sits right on the Tennessee River. Every winter, ducks stack up on the refuges, reservoirs, and WMAs of the Tennessee Valley. Pick a spot to learn more.</p>
         </div>
 
         <div class="flyway">
@@ -179,16 +168,25 @@
             <svg class="map" viewBox="0 0 640 400" role="img" aria-labelledby="map-title map-desc">
               <title id="map-title">Schematic map of North Alabama waterfowl areas</title>
               <desc id="map-desc">A simplified map of the Tennessee River through North Alabama showing Huntsville and nearby public waterfowl areas. Not to scale.</desc>
+              <defs>
+                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M40 0 L0 0 0 40" fill="none" class="map-grid"/>
+                </pattern>
+              </defs>
               <rect x="0" y="0" width="640" height="400" class="map-land"/>
+              <rect x="0" y="0" width="640" height="400" fill="url(#grid)"/>
+              <line x1="0" y1="6" x2="640" y2="6" class="map-border"/>
+              <text x="12" y="22" class="map-label-caps">Tennessee</text>
+              <text x="12" y="388" class="map-label-caps">Alabama</text>
               <!-- Tennessee River (schematic): enters from NE near Stevenson, down through Guntersville, NW past Huntsville/Decatur, west toward the Shoals -->
               <path class="map-river" d="M640,8 C610,30 560,110 500,170 C460,215 430,255 412,282 C395,300 360,258 330,215 C310,192 250,180 175,168 C130,160 80,110 40,90 C20,82 10,80 0,80"/>
               <path class="map-lake" d="M392,262 C410,248 440,262 446,284 C452,306 420,318 400,304 C386,294 380,274 392,262 Z"/>
-              <text x="470" y="96" class="map-label-sm" transform="rotate(-48 470 96)">Tennessee River</text>
+              <text x="470" y="96" class="map-label-river" transform="rotate(-48 470 96)">Tennessee River</text>
               <text x="8" y="70" class="map-label-sm">toward the Shoals</text>
               <text x="160" y="196" class="map-label-sm">Decatur</text>
               <text x="456" y="318" class="map-label-sm">Guntersville</text>
               <text x="548" y="168" class="map-label-sm">Scottsboro</text>
-              <g class="map-compass" transform="translate(600,360)">
+              <g class="map-compass" transform="translate(604,356)">
                 <path d="M0,-18 L5,0 L0,-4 L-5,0 Z"/>
                 <text y="14" text-anchor="middle">N</text>
               </g>
@@ -198,13 +196,9 @@
           </div>
           <div class="spot-card" aria-live="polite">
             <figure class="spot-photo" data-spot-photo hidden></figure>
-            <div data-spot-body>
-              <p class="spot-kicker">Select a location</p>
-              <h3>Tap a pin to explore</h3>
-              <p>From Wheeler National Wildlife Refuge to the backwaters of Jackson County, North Alabama has more public duck water than most folks realize.</p>
-            </div>
-            <div class="spot-list" data-spot-list></div>
-            <p class="fine-print">Seasons, permits, draws, and closed sanctuary areas change every year. Always check current Alabama regulations with the <a href="https://www.outdooralabama.com/" rel="noopener" target="_blank">Alabama Department of Conservation and Natural Resources</a> and the U.S. Fish &amp; Wildlife Service before you hunt.</p>
+            <div class="spot-body" data-spot-body></div>
+            <ol class="spot-list" data-spot-list></ol>
+            <p class="fine-print">Seasons, permits, draws, and closed sanctuary areas change every year. Check current rules with the <a href="https://www.outdooralabama.com/" rel="noopener" target="_blank">Alabama Department of Conservation and Natural Resources</a> and the U.S. Fish &amp; Wildlife Service before you hunt.</p>
           </div>
         </div>
       </div>
@@ -212,52 +206,44 @@
 
     <!-- EVENTS -->
     <section class="section" id="events" aria-labelledby="events-title">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">On the Calendar</p>
-          <h2 id="events-title">Chapter Events</h2>
-        </div>
-        <div class="events" data-events></div>
+      <div class="wrap narrow">
+        <h2 id="events-title">Upcoming events</h2>
+        <ul class="events" data-events></ul>
       </div>
     </section>
 
     <!-- SPONSORS -->
     <section class="section section-alt" id="sponsors" aria-labelledby="sponsors-title">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">Thank You</p>
-          <h2 id="sponsors-title">Our Sponsors</h2>
-          <p class="section-lede">Local businesses keep our banquet running. If you'd like to support Rocket City duck hunters, we have sponsorship levels for every budget.</p>
+      <div class="wrap sponsors">
+        <div>
+          <h2 id="sponsors-title">Sponsor the banquet</h2>
+          <p>Local businesses keep our banquet running. Sponsors get their name in front of a room full of North Alabama hunters, and the money raised goes to Delta's work.</p>
+          <a class="btn" href="#contact" data-prefill="sponsor">Talk to us about sponsoring</a>
         </div>
-        <div class="sponsor-tiers" data-sponsors></div>
-        <div class="center"><a class="btn" href="#contact" data-prefill="sponsor">Become a Sponsor</a></div>
+        <div>
+          <dl class="tiers" data-tiers></dl>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="sponsor-logos" data-sponsor-logos hidden>
+          <h3>Thank you to our sponsors</h3>
+          <div class="logo-row" data-sponsor-row></div>
+        </div>
       </div>
     </section>
 
     <!-- VOLUNTEER -->
     <section class="section" id="volunteer" aria-labelledby="volunteer-title">
-      <div class="wrap get-involved">
-        <div>
-          <figure class="involve-photo" data-photo="youth"></figure>
-          <p class="eyebrow">Get Involved</p>
-          <h2 id="volunteer-title">Join the Launch Crew</h2>
-          <p>Our committee is made up of North Alabama hunters who give a few evenings a year to make banquet night happen. No experience needed. If you can sell tickets, haul a table, run a check-in desk, or talk ducks with a stranger, we've got a spot for you.</p>
-          <ul class="ticks">
-            <li>Help plan and run the annual banquet</li>
-            <li>Line up sponsors and auction items around Huntsville</li>
-            <li>Mentor new and youth hunters</li>
-            <li>Spread the word on social media</li>
-          </ul>
-          <a class="btn" href="#contact" data-prefill="volunteer">Volunteer With Us</a>
-        </div>
-        <div class="member-box">
-          <h3>Membership</h3>
-          <p>Members support Delta's work on the breeding grounds and in the duck blind. Join through Delta Waterfowl, or get a membership with your banquet ticket.</p>
-          <a class="btn btn-outline" href="#" data-link="join">Join Delta Waterfowl</a>
-          <hr>
-          <h3>Donate</h3>
-          <p>Can't make the banquet? You can still give to the work that puts ducks in the sky.</p>
-          <a class="btn btn-outline" href="#" data-link="donate">Donate to Delta</a>
+      <div class="wrap involve">
+        <div class="involve-media" data-photo="youth"></div>
+        <div class="involve-copy">
+          <h2 id="volunteer-title">Get involved</h2>
+          <p>Our committee is a handful of local hunters who give a few evenings a year to make banquet night happen. No experience needed. If you can sell tickets, haul a table, work check-in, or talk ducks with a stranger, there's a spot for you.</p>
+          <a class="btn" href="#contact" data-prefill="volunteer">Volunteer with us</a>
+          <div class="involve-links">
+            <a href="#" data-link="join"><strong>Join Delta Waterfowl</strong><span>Membership supports the work on the breeding grounds and in the blind.</span></a>
+            <a href="#" data-link="donate"><strong>Donate</strong><span>Can't make the banquet? You can still give.</span></a>
+          </div>
         </div>
       </div>
     </section>
@@ -266,26 +252,25 @@
     <section class="section section-alt" id="contact" aria-labelledby="contact-title">
       <div class="wrap contact">
         <div>
-          <p class="eyebrow">Contact</p>
-          <h2 id="contact-title">Talk to the Chapter</h2>
-          <p>Questions about tickets, sponsorships, or volunteering? Send us a note and a committee member will get back to you.</p>
-          <p class="contact-line"><strong>Location:</strong> Huntsville, Alabama</p>
-          <p class="contact-line" data-email-line><strong>Email:</strong> <a data-field-link="email"></a></p>
-          <p class="contact-line"><strong>Delta Waterfowl:</strong> <a href="https://deltawaterfowl.org" rel="noopener" target="_blank">DeltaWaterfowl.org</a></p>
+          <h2 id="contact-title">Get in touch</h2>
+          <p>Questions about tickets, sponsorships, or volunteering? Send a note and someone on the committee will get back to you.</p>
+          <p class="contact-line" data-email-line><a data-field-link="email"></a></p>
         </div>
         <form class="contact-form" data-contact novalidate>
-          <div class="field">
-            <label for="cf-name">Name</label>
-            <input id="cf-name" name="name" type="text" autocomplete="name" required>
-            <p class="error" id="cf-name-err" hidden>Add your name so we know who to reply to.</p>
+          <div class="field-row">
+            <div class="field">
+              <label for="cf-name">Name</label>
+              <input id="cf-name" name="name" type="text" autocomplete="name" required>
+              <p class="error" id="cf-name-err" hidden>Add your name so we know who to reply to.</p>
+            </div>
+            <div class="field">
+              <label for="cf-email">Email</label>
+              <input id="cf-email" name="email" type="email" autocomplete="email" required>
+              <p class="error" id="cf-email-err" hidden>That email doesn't look complete. Check for a missing @ or domain.</p>
+            </div>
           </div>
           <div class="field">
-            <label for="cf-email">Email</label>
-            <input id="cf-email" name="email" type="email" autocomplete="email" required>
-            <p class="error" id="cf-email-err" hidden>That email doesn't look complete. Check for a missing @ or domain.</p>
-          </div>
-          <div class="field">
-            <label for="cf-topic">Topic</label>
+            <label for="cf-topic">What's it about?</label>
             <select id="cf-topic" name="topic">
               <option value="general">General question</option>
               <option value="tickets">Banquet tickets</option>
@@ -297,7 +282,7 @@
             <label for="cf-msg">Message</label>
             <textarea id="cf-msg" name="message" rows="5"></textarea>
           </div>
-          <button class="btn" type="submit">Send Message</button>
+          <button class="btn" type="submit">Send message</button>
           <p class="form-note" data-form-note>This opens your email app with the message filled in.</p>
         </form>
       </div>
@@ -307,27 +292,31 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div class="footer-brand">
-        <p class="footer-name">Delta Waterfowl</p>
-        <p class="footer-tag">The Duck Hunters Organization™</p>
-        <p>Rocket City Chapter · Huntsville, Alabama</p>
-        <p><a href="https://deltawaterfowl.org" rel="noopener" target="_blank">DeltaWaterfowl.org</a></p>
-      </div>
-      <div>
-        <p class="footer-head">Follow Delta Waterfowl</p>
-        <ul class="footer-links">
-          <li><a href="https://www.facebook.com/deltafans" rel="noopener" target="_blank">Facebook @deltafans</a></li>
-          <li><a href="https://www.instagram.com/deltawaterfowl" rel="noopener" target="_blank">Instagram @deltawaterfowl</a></li>
-          <li><a href="https://www.youtube.com/@deltawaterfowl" rel="noopener" target="_blank">YouTube @deltawaterfowl</a></li>
-          <li><a href="https://x.com/deltawaterfowl" rel="noopener" target="_blank">X @deltawaterfowl</a></li>
-        </ul>
+        <img src="assets/rocket-city-chapter-logo.jpg" width="1064" height="1124" alt="Delta Waterfowl Rocket City Chapter logo">
+        <div>
+          <p class="footer-name">Delta Waterfowl</p>
+          <p class="footer-tag">The Duck Hunters Organization™</p>
+          <p>Rocket City Chapter<br>Huntsville, Alabama</p>
+        </div>
       </div>
       <div>
         <p class="footer-head">Chapter</p>
         <ul class="footer-links">
           <li><a href="#banquet">Annual Banquet</a></li>
+          <li><a href="#events">Events</a></li>
           <li><a href="#sponsors">Sponsors</a></li>
           <li><a href="#volunteer">Volunteer</a></li>
           <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-head">Delta Waterfowl</p>
+        <ul class="footer-links">
+          <li><a href="https://deltawaterfowl.org" rel="noopener" target="_blank">DeltaWaterfowl.org</a></li>
+          <li><a href="https://www.facebook.com/deltafans" rel="noopener" target="_blank">Facebook</a></li>
+          <li><a href="https://www.instagram.com/deltawaterfowl" rel="noopener" target="_blank">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@deltawaterfowl" rel="noopener" target="_blank">YouTube</a></li>
+          <li><a href="https://x.com/deltawaterfowl" rel="noopener" target="_blank">X</a></li>
         </ul>
       </div>
     </div>

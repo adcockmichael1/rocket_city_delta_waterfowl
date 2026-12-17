@@ -1,6 +1,7 @@
 (function () {
   "use strict";
   var S = window.SITE || {};
+  var MEDIA = S.media || {};
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var get = function (path) { return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, S); };
@@ -10,84 +11,39 @@
     if (text != null) n.textContent = text;
     return n;
   }
+  function arrow() { return el("span", { "aria-hidden": "true" }, "→"); }
 
-  // ---- Fill text + links from config ----
-  $$("[data-field]").forEach(function (n) {
-    var v = get(n.getAttribute("data-field"));
-    if (v) n.textContent = v;
-  });
-  $$("[data-link]").forEach(function (a) {
-    var url = (S.links || {})[a.getAttribute("data-link")];
-    if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
-  });
-  var y = $("[data-year]"); if (y) y.textContent = new Date().getFullYear();
-
-  var emailLine = $("[data-email-line]");
-  if (emailLine) {
-    if (S.email) {
-      var ea = $("[data-field-link='email']", emailLine);
-      ea.href = "mailto:" + S.email; ea.textContent = S.email;
-    } else {
-      emailLine.hidden = true;
-    }
-  }
-
-
-  // ---- Media helpers ----
-  var MEDIA = S.media || {};
+  // ---- Credits (collected as media is placed, rendered in the footer) ----
   var credits = [];
   function addCredit(text, url) {
     if (!text || credits.some(function (c) { return c.text === text; })) return;
     credits.push({ text: text, url: url });
   }
-  function figure(img, cls) {
-    var f = el("figure", { "class": cls || "photo" });
-    var i = el("img", { src: img.src, alt: img.alt || "", loading: "lazy", decoding: "async" });
-    i.addEventListener("error", function () {
-      f.hidden = true;
-      var band = f.closest(".gallery-band");
-      if (band && !band.querySelector("figure:not([hidden])")) band.hidden = true;
-    });
+  function creditFor(img) {
+    if (!img) return;
+    if (img.credit === "AI") addCredit(MEDIA.aiNote); else addCredit(img.credit, img.url);
+  }
+  // Photo slots stay hidden until their image loads, so missing files never leave empty boxes.
+  function figure(img, cls, onLoad) {
+    var f = el("figure", { "class": cls });
+    var i = el("img", { src: img.src, alt: img.alt || "", decoding: "async" });
+    f.hidden = true;
+    i.addEventListener("load", function () { f.hidden = false; creditFor(img); renderCredits(); if (onLoad) onLoad(f); });
     f.appendChild(i);
-    if (img.credit === "AI") addCredit(MEDIA.aiNote);
-    else addCredit(img.credit, img.url);
     return f;
   }
 
-  // ---- Hero video ----
-  var vid = $("[data-hero-video]"), vbtn = $("[data-hero-toggle]");
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (vid && MEDIA.hero) {
-    var h = MEDIA.hero;
-    var portrait = window.matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
-    var list = portrait && h.mobile ? h.mobile : h.desktop;
-    vid.poster = portrait && h.mobilePoster ? h.mobilePoster : h.poster;
-    list.forEach(function (src) {
-      vid.appendChild(el("source", { src: src, type: /\.webm$/.test(src) ? "video/webm" : "video/mp4" }));
-    });
-    addCredit(h.credit);
-    function setBtn(playing) {
-      vbtn.textContent = playing ? "Pause video" : "Play video";
-      vbtn.setAttribute("aria-pressed", String(!playing));
-    }
-    if (reduce) { setBtn(false); }
-    else {
-      vid.autoplay = true;
-      var pr = vid.play(); if (pr && pr.catch) pr.catch(function () { setBtn(false); });
-    }
-    vbtn.addEventListener("click", function () {
-      if (vid.paused) { vid.play(); setBtn(true); } else { vid.pause(); setBtn(false); }
-    });
-    vid.addEventListener("error", function () { vbtn.hidden = true; }, true);
-  } else if (vbtn) { vbtn.hidden = true; }
-
-  // ---- Gallery + section photos ----
-  var gal = $("[data-gallery]");
-  if (gal) (MEDIA.gallery || []).forEach(function (img) { gal.appendChild(figure(img, "gallery-item")); });
-  var youth = $("[data-photo='youth']");
-  if (youth && MEDIA.youth) {
-    var yf = figure(MEDIA.youth, "photo");
-    youth.replaceWith(yf); yf.classList.add("involve-photo");
+  // ---- Text + links from config ----
+  $$("[data-field]").forEach(function (n) { var v = get(n.getAttribute("data-field")); if (v) n.textContent = v; });
+  $$("[data-link]").forEach(function (a) {
+    var url = (S.links || {})[a.getAttribute("data-link")];
+    if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+  });
+  var yr = $("[data-year]"); if (yr) yr.textContent = new Date().getFullYear();
+  var emailLine = $("[data-email-line]");
+  if (emailLine) {
+    if (S.email) { var ea = $("[data-field-link='email']", emailLine); ea.href = "mailto:" + S.email; ea.textContent = S.email; }
+    else emailLine.hidden = true;
   }
 
   // ---- Mobile nav ----
@@ -102,20 +58,66 @@
     });
   }
 
-  // ---- Launch countdown ----
+  // ---- Hero video ----
+  var vid = $("[data-hero-video]"), vbtn = $("[data-hero-toggle]");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (vid && MEDIA.hero) {
+    var h = MEDIA.hero;
+    var portrait = window.matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
+    var list = portrait && h.mobile ? h.mobile : h.desktop;
+    vid.poster = portrait && h.mobilePoster ? h.mobilePoster : h.poster;
+    list.forEach(function (src) { vid.appendChild(el("source", { src: src, type: /\.webm$/.test(src) ? "video/webm" : "video/mp4" })); });
+    addCredit(h.credit);
+    var setBtn = function (playing) { vbtn.textContent = playing ? "Pause video" : "Play video"; vbtn.setAttribute("aria-pressed", String(!playing)); };
+    if (reduce) setBtn(false);
+    else { vid.autoplay = true; var pr = vid.play(); if (pr && pr.catch) pr.catch(function () { setBtn(false); }); }
+    vbtn.addEventListener("click", function () { if (vid.paused) { vid.play(); setBtn(true); } else { vid.pause(); setBtn(false); } });
+    vid.addEventListener("error", function () { vbtn.hidden = true; }, true);
+  } else if (vbtn) vbtn.hidden = true;
+
+  // ---- Image bands (background photos) ----
+  $$("[data-band]").forEach(function (n) {
+    var img = MEDIA[n.getAttribute("data-band")];
+    if (!img) return;
+    var probe = new Image();
+    probe.onload = function () { n.style.backgroundImage = "url('" + img.src + "')"; creditFor(img); renderCredits(); };
+    probe.src = img.src;
+  });
+
+  // ---- Gallery + Get Involved photo ----
+  var gal = $("[data-gallery]");
+  if (gal) {
+    var band = gal.closest(".gallery-band");
+    band.hidden = true;
+    (MEDIA.gallery || []).forEach(function (img) {
+      gal.appendChild(figure(img, "gallery-item", function () { band.hidden = false; }));
+    });
+  }
+  var youth = $("[data-photo='youth']");
+  if (youth) {
+    youth.classList.add("empty");
+    if (MEDIA.youth) youth.appendChild(figure(MEDIA.youth, "photo", function () { youth.classList.remove("empty"); }));
+  }
+
+  // ---- Banquet: date, night, countdown, calendar ----
   var b = S.banquet || {};
   var target = b.date ? new Date(b.date).getTime() : NaN;
+  var dateEl = $("[data-banquet-date]");
+  if (dateEl && !isNaN(target)) {
+    dateEl.textContent = new Date(target).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
+  }
+  var night = $("[data-night]");
+  if (night) (b.night || []).forEach(function (t) { night.appendChild(el("li", {}, t)); });
+
   var status = $("[data-countdown-status]");
   var units = { days: $("[data-unit='days']"), hours: $("[data-unit='hours']"), minutes: $("[data-unit='minutes']"), seconds: $("[data-unit='seconds']") };
   var pad = function (n) { return n < 10 ? "0" + n : String(n); };
   function tick() {
-    if (isNaN(target)) { status.textContent = "Launch date coming soon. Check back or follow along on Facebook."; return false; }
+    if (isNaN(target)) { $(".countdown").hidden = true; status.textContent = "Date coming soon."; return false; }
     var diff = target - Date.now();
     if (diff <= 0) {
       Object.keys(units).forEach(function (k) { units[k].textContent = "00"; });
-      status.textContent = diff > -1000 * 60 * 60 * (b.durationHours || 4)
-        ? "Liftoff. The banquet is happening now."
-        : "Thanks to everyone who came out. Next year's date is coming soon.";
+      status.textContent = diff > -36e5 * (b.durationHours || 4) ? "Happening now." : "Thanks to everyone who came out. Next year's date is coming soon.";
       return false;
     }
     var s = Math.floor(diff / 1000);
@@ -123,27 +125,21 @@
     units.hours.textContent = pad(Math.floor(s % 86400 / 3600));
     units.minutes.textContent = pad(Math.floor(s % 3600 / 60));
     units.seconds.textContent = pad(s % 60);
-    status.textContent = "T-minus and counting. Tables fill up, so get yours early.";
+    status.textContent = "Tables fill up. Get yours early.";
     return true;
   }
-  if (tick()) { var timer = setInterval(function () { if (!tick()) clearInterval(timer); }, 1000); }
+  if (status && tick()) { var timer = setInterval(function () { if (!tick()) clearInterval(timer); }, 1000); }
 
-  // ---- Calendar (.ics) download ----
   var ics = $("[data-ics]");
   if (ics) {
-    if (isNaN(target)) {
-      ics.removeAttribute("href"); ics.textContent = "Calendar file available once the date is set";
-    } else {
+    if (isNaN(target)) ics.hidden = true;
+    else {
       var fmt = function (t) { return new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); };
       var body = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rocket City Delta Waterfowl//EN",
-        "BEGIN:VEVENT",
-        "UID:banquet-" + target + "@rocketcitydelta",
-        "DTSTAMP:" + fmt(Date.now()),
-        "DTSTART:" + fmt(target),
-        "DTEND:" + fmt(target + (b.durationHours || 4) * 3600000),
-        "SUMMARY:" + (b.calendarTitle || "Delta Waterfowl Banquet"),
-        "LOCATION:" + (b.calendarLocation || "Huntsville, AL"),
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rocket City Delta Waterfowl//EN", "BEGIN:VEVENT",
+        "UID:banquet-" + target + "@rocketcitydelta", "DTSTAMP:" + fmt(Date.now()),
+        "DTSTART:" + fmt(target), "DTEND:" + fmt(target + (b.durationHours || 4) * 36e5),
+        "SUMMARY:" + (b.calendarTitle || "Delta Waterfowl Banquet"), "LOCATION:" + (b.calendarLocation || "Huntsville, AL"),
         "END:VEVENT", "END:VCALENDAR"
       ].join("\r\n");
       ics.href = URL.createObjectURL(new Blob([body], { type: "text/calendar" }));
@@ -151,142 +147,97 @@
     }
   }
 
-  // ---- Pre-launch checklist (saved on this device) ----
-  var KEY = "rcdw-checklist";
-  var saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
-  var boxes = $$("[data-check]");
-  var bar = $("[data-progress]"), label = $("[data-progress-label]");
-  function updateProgress() {
-    var done = boxes.filter(function (x) { return x.checked; }).length;
-    bar.style.width = (done / boxes.length * 100) + "%";
-    label.textContent = done === boxes.length ? "All set. See you on banquet night." : done + " of " + boxes.length + " complete";
-  }
-  boxes.forEach(function (x) {
-    x.checked = !!saved[x.getAttribute("data-check")];
-    x.addEventListener("change", function () {
-      saved[x.getAttribute("data-check")] = x.checked;
-      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
-      updateProgress();
-    });
-  });
-  if (boxes.length) updateProgress();
-
-  // ---- Pillar tabs ----
-  var tabs = $$(".pillars [role=tab]");
-  function selectTab(t, focus) {
-    tabs.forEach(function (x) {
-      var on = x === t;
-      x.setAttribute("aria-selected", String(on));
-      x.tabIndex = on ? 0 : -1;
-      document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
-    });
-    if (focus) t.focus();
-  }
-  tabs.forEach(function (t, i) {
-    t.addEventListener("click", function () { selectTab(t); });
-    t.addEventListener("keydown", function (e) {
-      var n = null;
-      if (e.key === "ArrowRight") n = tabs[(i + 1) % tabs.length];
-      if (e.key === "ArrowLeft") n = tabs[(i - 1 + tabs.length) % tabs.length];
-      if (e.key === "Home") n = tabs[0];
-      if (e.key === "End") n = tabs[tabs.length - 1];
-      if (n) { e.preventDefault(); selectTab(n, true); }
-    });
-  });
-
   // ---- Flyway map ----
   var spots = S.spots || [];
-  var pinLayer = $("[data-pins]"), body = $("[data-spot-body]"), list = $("[data-spot-list]");
+  var pinLayer = $("[data-pins]"), spotBody = $("[data-spot-body]"), spotList = $("[data-spot-list]"), spotPhoto = $("[data-spot-photo]");
   var NS = "http://www.w3.org/2000/svg";
-  var pins = {}, chips = {};
+  var pins = {}, rows = {};
+  function svg(tag, attrs) { var n = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); return n; }
+  function shortName(s) { return s.name.replace(" National Wildlife Refuge", " NWR"); }
   function showSpot(id) {
     var s = spots.filter(function (x) { return x.id === id; })[0];
     if (!s) return;
     Object.keys(pins).forEach(function (k) { pins[k].classList.toggle("active", k === id); });
-    Object.keys(chips).forEach(function (k) { chips[k].setAttribute("aria-pressed", String(k === id)); });
-    var ph = $("[data-spot-photo]");
-    if (ph) {
-      ph.innerHTML = "";
-      if (s.photo) {
-        var im = el("img", { src: s.photo.src, alt: s.photo.alt, decoding: "async" });
-        im.addEventListener("error", function () { ph.hidden = true; });
-        ph.appendChild(im);
-        ph.appendChild(el("figcaption", {}, s.photo.credit));
-        ph.hidden = false;
-      } else { ph.hidden = true; }
+    Object.keys(rows).forEach(function (k) { rows[k].setAttribute("aria-pressed", String(k === id)); });
+    spotPhoto.innerHTML = "";
+    spotPhoto.hidden = true;
+    if (s.photo) {
+      var im = el("img", { src: s.photo.src, alt: s.photo.alt, decoding: "async" });
+      im.addEventListener("load", function () { spotPhoto.hidden = false; });
+      spotPhoto.appendChild(im);
+      spotPhoto.appendChild(el("figcaption", {}, s.photo.credit));
     }
-    body.innerHTML = "";
-    body.appendChild(el("p", { "class": "spot-kicker" }, s.kicker));
-    body.appendChild(el("h3", {}, s.name));
-    body.appendChild(el("p", {}, s.text));
+    spotBody.innerHTML = "";
+    spotBody.appendChild(el("p", { "class": "spot-kicker" }, s.kicker));
+    spotBody.appendChild(el("h3", {}, s.name));
+    spotBody.appendChild(el("p", {}, s.text));
   }
-  spots.forEach(function (s) { if (s.photo) addCredit(s.photo.credit, s.photo.url); });
-  if (pinLayer) {
-    spots.forEach(function (s) {
-      var g = document.createElementNS(NS, "g");
-      g.setAttribute("class", "pin" + (s.type === "home" ? " home" : ""));
-      g.setAttribute("transform", "translate(" + s.x + "," + s.y + ")");
-      g.setAttribute("tabindex", "0");
-      g.setAttribute("role", "button");
-      g.setAttribute("aria-label", s.name);
-      var hit = document.createElementNS(NS, "circle"); hit.setAttribute("r", "22"); hit.setAttribute("class", "pin-hit");
-      var ring = document.createElementNS(NS, "circle"); ring.setAttribute("r", "9"); ring.setAttribute("class", "pin-ring");
-      var dot = document.createElementNS(NS, "circle"); dot.setAttribute("r", "3.5"); dot.setAttribute("class", "pin-dot");
-      var t = document.createElementNS(NS, "text");
-      t.setAttribute("class", "pin-label"); t.setAttribute("x", "15"); t.setAttribute("y", "-12");
-      t.textContent = s.type === "home" ? "Huntsville" : s.name.replace(" National Wildlife Refuge", " NWR");
-      g.appendChild(hit); g.appendChild(ring); g.appendChild(dot); g.appendChild(t);
+  spots.forEach(function (s, i) {
+    if (s.photo) {
+      var probe = new Image();
+      probe.onload = function () { addCredit(s.photo.credit, s.photo.url); renderCredits(); };
+      probe.src = s.photo.src;
+    }
+    var n = String(i + 1);
+    if (pinLayer) {
+      var g = svg("g", { "class": "pin", transform: "translate(" + s.x + "," + s.y + ")", tabindex: "0", role: "button", "aria-label": n + ". " + s.name });
+      g.appendChild(svg("circle", { r: "20", "class": "pin-hit" }));
+      g.appendChild(svg("circle", { r: "11", "class": "pin-bg" }));
+      var num = svg("text", { "class": "pin-num", "text-anchor": "middle", y: "4" }); num.textContent = n; g.appendChild(num);
+      var lbl = svg("text", { "class": "pin-label", x: "17", y: "-10" }); lbl.textContent = shortName(s); g.appendChild(lbl);
       g.addEventListener("click", function () { showSpot(s.id); });
       g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showSpot(s.id); } });
       pinLayer.appendChild(g);
       pins[s.id] = g;
-
-      var c = el("button", { "class": "chip", type: "button", "aria-pressed": "false" }, s.type === "home" ? "Huntsville" : s.name.replace(" National Wildlife Refuge", " NWR"));
-      c.addEventListener("click", function () { showSpot(s.id); });
-      list.appendChild(c);
-      chips[s.id] = c;
-    });
-  }
+    }
+    if (spotList) {
+      var li = el("li");
+      var btn = el("button", { type: "button", "aria-pressed": "false" });
+      btn.appendChild(el("span", { "class": "n", "aria-hidden": "true" }, n));
+      btn.appendChild(el("span", {}, shortName(s)));
+      btn.addEventListener("click", function () { showSpot(s.id); });
+      li.appendChild(btn); spotList.appendChild(li);
+      rows[s.id] = btn;
+    }
+  });
+  if (spots.length) showSpot(spots[0].id);
 
   // ---- Events ----
   var ev = $("[data-events]");
   (S.events || []).forEach(function (e) {
-    var card = el("article", { "class": "event" });
-    if (e.image) card.appendChild(figure(e.image, "event-photo"));
-    card.appendChild(el("p", { "class": "event-when" }, e.when));
-    card.appendChild(el("h3", {}, e.title));
-    card.appendChild(el("p", { "class": "event-where" }, e.where));
-    card.appendChild(el("p", {}, e.blurb));
+    var li = el("li", { "class": "event" });
+    li.appendChild(el("p", { "class": "event-when" }, e.when));
+    var mid = el("div");
+    mid.appendChild(el("h3", {}, e.title));
+    mid.appendChild(el("p", { "class": "event-where" }, e.where));
+    mid.appendChild(el("p", {}, e.blurb));
+    li.appendChild(mid);
     if (e.cta) {
-      var a = el("a", { "class": "btn btn-outline btn-small" }, e.cta.label);
+      var a = el("a", { "class": "text-link" }, e.cta.label);
+      a.appendChild(arrow());
       if (e.cta.link && S.links && S.links[e.cta.link]) { a.href = S.links[e.cta.link]; a.target = "_blank"; a.rel = "noopener"; }
       else { a.href = "#contact"; if (e.cta.prefill) a.setAttribute("data-prefill", e.cta.prefill); }
-      card.appendChild(a);
+      li.appendChild(a);
     }
-    ev.appendChild(card);
+    ev.appendChild(li);
   });
 
   // ---- Sponsors ----
-  var sp = $("[data-sponsors]");
+  var tiers = $("[data-tiers]"), logos = $("[data-sponsor-logos]"), logoRow = $("[data-sponsor-row]");
+  var anySponsor = false;
   (S.sponsors || []).forEach(function (t) {
-    var tier = el("div", { "class": "tier" });
-    tier.appendChild(el("h3", {}, t.tier));
-    if (t.note) tier.appendChild(el("p", { "class": "tier-note" }, t.note));
-    var grid = el("div", { "class": "tier-grid" });
+    var d = el("div");
+    d.appendChild(el("dt", {}, t.tier));
+    d.appendChild(el("dd", {}, t.note || ""));
+    tiers.appendChild(d);
     (t.items || []).forEach(function (s) {
-      var card = el(s.url ? "a" : "div", { "class": "sponsor" });
-      if (s.url) { card.href = s.url; card.target = "_blank"; card.rel = "noopener"; }
-      if (s.logo) card.appendChild(el("img", { src: s.logo, alt: s.name + " logo" }));
-      else card.textContent = s.name;
-      grid.appendChild(card);
+      anySponsor = true;
+      var item = el(s.url ? "a" : "span", s.url ? { href: s.url, target: "_blank", rel: "noopener" } : {});
+      if (s.logo) item.appendChild(el("img", { src: s.logo, alt: s.name })); else item.textContent = s.name;
+      logoRow.appendChild(item);
     });
-    if (!(t.items || []).length) {
-      grid.appendChild(el("a", { "class": "sponsor sponsor-open", href: "#contact", "data-prefill": "sponsor" }, "Open for this year"));
-    }
-    tier.appendChild(grid);
-    sp.appendChild(tier);
   });
+  if (anySponsor) logos.hidden = false;
 
   // ---- Contact form ----
   var topic = $("#cf-topic");
@@ -294,7 +245,6 @@
     var a = e.target.closest("[data-prefill]");
     if (a && topic) topic.value = a.getAttribute("data-prefill");
   });
-
   var form = $("[data-contact]");
   if (form) {
     var note = $("[data-form-note]");
@@ -303,13 +253,13 @@
       { input: $("#cf-name"), err: $("#cf-name-err"), ok: function (v) { return v.trim().length > 0; } },
       { input: $("#cf-email"), err: $("#cf-email-err"), ok: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); } }
     ];
-    function check(f) {
+    var check = function (f) {
       var good = f.ok(f.input.value);
       f.err.hidden = good;
       f.input.setAttribute("aria-invalid", String(!good));
       if (!good) f.input.setAttribute("aria-describedby", f.err.id); else f.input.removeAttribute("aria-describedby");
       return good;
-    }
+    };
     fields.forEach(function (f) {
       f.input.addEventListener("blur", function () { if (f.input.value) check(f); });
       f.input.addEventListener("input", function () { if (f.input.getAttribute("aria-invalid") === "true" && f.ok(f.input.value)) check(f); });
@@ -319,8 +269,7 @@
       var bad = fields.filter(function (f) { return !check(f); });
       if (bad.length) { bad[0].input.focus(); return; }
       if (!S.email) { window.open("https://deltawaterfowl.org", "_blank", "noopener"); return; }
-      var t = topic.options[topic.selectedIndex].text;
-      var subject = "Rocket City Delta: " + t;
+      var subject = "Rocket City Delta: " + topic.options[topic.selectedIndex].text;
       var msg = $("#cf-msg").value + "\n\n" + $("#cf-name").value + "\n" + $("#cf-email").value;
       window.location.href = "mailto:" + S.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(msg);
       note.textContent = "Your email app should open with the message ready to send.";
@@ -328,11 +277,16 @@
   }
 
   // ---- Credits ----
-  var cl = $("[data-credits]");
-  if (cl) credits.forEach(function (c) {
-    var li = el("li");
-    if (c.url) { var a = el("a", { href: c.url, target: "_blank", rel: "noopener" }, c.text); li.appendChild(a); }
-    else li.textContent = c.text;
-    cl.appendChild(li);
-  });
+  function renderCredits() {
+    var cl = $("[data-credits]");
+    if (!cl) return;
+    cl.innerHTML = "";
+    credits.forEach(function (c) {
+      var li = el("li");
+      if (c.url) li.appendChild(el("a", { href: c.url, target: "_blank", rel: "noopener" }, c.text));
+      else li.textContent = c.text;
+      cl.appendChild(li);
+    });
+  }
+  renderCredits();
 })();

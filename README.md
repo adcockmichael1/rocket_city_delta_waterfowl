@@ -18,6 +18,17 @@ Everything that changes year to year lives in **`js/config.js`**:
 
 Search for `PLACEHOLDER` to find every value that still needs real chapter info.
 
+## Layout and motion
+
+Section layouts follow GetLayers compositions: altitude-hero and altitude-stats (hero and banquet rail), artist-statement (intro), artist-process (the four pillars) and artist-footer. The motion is a small port of the GetLayers Kaleta runtime in `js/main.js`:
+- Blocks fade and rise 12px once they're 15% on screen.
+- Headings rise line by line out of a mask, 80ms apart.
+- Photos open with a clip reveal.
+- The days-to-banquet figure counts up.
+- Buttons roll their letters on mouse hover.
+
+Colors and fonts stay Delta's. There are no glow or glitch effects, and everything is shown instantly when the visitor has reduced motion turned on.
+
 ## Brand compliance
 
 Built to the Delta Waterfowl Brand Style Guide (2023 v2.0):

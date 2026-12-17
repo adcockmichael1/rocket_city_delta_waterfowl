@@ -28,7 +28,7 @@
     var f = el("figure", { "class": cls });
     var i = el("img", { src: img.src, alt: img.alt || "", decoding: "async" });
     f.hidden = true;
-    i.addEventListener("load", function () { f.hidden = false; creditFor(img); renderCredits(); if (onLoad) onLoad(f); });
+    i.addEventListener("load", function () { f.hidden = false; creditFor(img); renderCredits(); if (onLoad) onLoad(f); clipReveal(f); });
     f.appendChild(i);
     return f;
   }
@@ -80,7 +80,7 @@
     var img = MEDIA[n.getAttribute("data-band")];
     if (!img) return;
     var probe = new Image();
-    probe.onload = function () { n.style.backgroundImage = "url('" + img.src + "')"; creditFor(img); renderCredits(); };
+    probe.onload = function () { n.style.backgroundImage = "url('" + img.src + "')"; creditFor(img); renderCredits(); if (n.classList.contains("banquet-photo")) clipReveal(n, 0, true); };
     probe.src = img.src;
   });
 
@@ -129,6 +129,17 @@
     return true;
   }
   if (status && tick()) { var timer = setInterval(function () { if (!tick()) clearInterval(timer); }, 1000); }
+
+  var heroDays = $("[data-hero-days]");
+  if (heroDays) {
+    if (isNaN(target)) { $("[data-hero-days-lbl]").textContent = "Banquet date coming soon"; }
+    else {
+      var daysLeft = Math.max(0, Math.floor((target - Date.now()) / 864e5));
+      heroDays.textContent = String(daysLeft);
+      heroDays.setAttribute("data-count", String(daysLeft));
+      if (daysLeft === 1) $("[data-hero-days-lbl]").textContent = "day to banquet night";
+    }
+  }
 
   var ics = $("[data-ics]");
   if (ics) {
@@ -219,6 +230,7 @@
       else { a.href = "#contact"; if (e.cta.prefill) a.setAttribute("data-prefill", e.cta.prefill); }
       li.appendChild(a);
     }
+    li.classList.add("reveal-row");
     ev.appendChild(li);
   });
 
@@ -275,6 +287,134 @@
       note.textContent = "Your email app should open with the message ready to send.";
     });
   }
+
+
+  // ---- Motion (ported from the GetLayers Kaleta runtime) ----
+  // Curves: appear (.22,1,.36,1), move (.65,0,.35,1), soft (.33,1,.68,1).
+  // Reveals fire once at 15% of the block or 15% of the screen. Rows stagger 40ms,
+  // heading lines 80ms, a block's text after its heading 120ms.
+  var motionOn = "IntersectionObserver" in window && !reduce;
+  var REVEAL = 0.15;
+  function revealOnce(node, cb) {
+    if (!motionOn) { cb(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      var hit = entries.some(function (e) {
+        return e.isIntersecting && (e.intersectionRatio >= REVEAL - 0.001 || e.intersectionRect.height >= window.innerHeight * REVEAL);
+      });
+      if (hit) { io.disconnect(); cb(); }
+    }, { threshold: [0, 0.05, 0.1, REVEAL, 0.25, 0.5] });
+    io.observe(node);
+  }
+  function clipReveal(node, delay, inner) {
+    if (!motionOn || node.classList.contains("clip")) return;
+    if (inner && !$(".clip-inner", node)) node.appendChild(el("div", { "class": "clip-inner", "aria-hidden": "true" }));
+    if (delay == null) {
+      var sibs = node.parentElement ? $$(".clip", node.parentElement) : [];
+      delay = sibs.length * 80;
+    }
+    node.style.setProperty("--d", delay + "ms");
+    node.classList.add("clip");
+    // Observe the parent: Chrome counts a fully clipped element as not intersecting.
+    revealOnce(node.parentElement || node, function () { requestAnimationFrame(function () { node.classList.add("in"); }); });
+  }
+  function bezier(x1, y1, x2, y2) {
+    var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    return function (x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      var t = x;
+      for (var k = 0; k < 8; k++) { var d = ((ax * t + bx) * t + cx) * t - x, sl = (3 * ax * t + 2 * bx) * t + cx; if (Math.abs(d) < 1e-5 || Math.abs(sl) < 1e-6) break; t -= d / sl; }
+      return ((ay * t + by) * t + cy) * t;
+    };
+  }
+  var appear = bezier(0.22, 1, 0.36, 1);
+  function countUp(node) {
+    var to = Number(node.getAttribute("data-count"));
+    if (!motionOn || !(to > 0)) return;
+    node.style.minWidth = node.offsetWidth + "px";
+    node.textContent = "0";
+    revealOnce(node, function () {
+      var t0 = performance.now(), dur = window.innerWidth <= 900 ? 960 : 1200;
+      (function step(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        node.textContent = String(Math.round(to * appear(p)));
+        if (p < 1) requestAnimationFrame(step);
+      })(t0);
+    });
+  }
+  // Heading lines rise out of a mask. Lines are measured after fonts load, then the
+  // plain text is put back once the reveal ends so it reflows normally on resize.
+  function splitLines(h) {
+    var text = h.getAttribute("data-text") || h.textContent.trim();
+    h.setAttribute("data-text", text);
+    h.textContent = "";
+    var words = text.split(/\s+/).map(function (w) { var sp = el("span", {}, w + " "); h.appendChild(sp); return sp; });
+    var lines = [], top = null;
+    words.forEach(function (sp) {
+      if (top === null || Math.abs(sp.offsetTop - top) > 4) { lines.push([]); top = sp.offsetTop; }
+      lines[lines.length - 1].push(sp.textContent);
+    });
+    h.textContent = "";
+    lines.forEach(function (ws, i) {
+      var m = el("span", { "class": "mask" }), inner = el("span", {}, ws.join("").trim());
+      m.style.setProperty("--d", (i * 80) + "ms");
+      inner.style.setProperty("--d", (i * 80) + "ms");
+      m.appendChild(inner); h.appendChild(m);
+    });
+    h.classList.add("lines");
+    return lines.length;
+  }
+  function revealLines(h) {
+    if (!motionOn) return;
+    var count = 0, done = false;
+    var go = function () {
+      count = splitLines(h);
+      revealOnce(h, function () {
+        requestAnimationFrame(function () { h.classList.add("in"); });
+        setTimeout(function () { done = true; h.textContent = h.getAttribute("data-text"); h.classList.remove("lines"); }, 700 + count * 80);
+      });
+    };
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
+    var rt;
+    window.addEventListener("resize", function () {
+      if (done || h.classList.contains("in")) return;
+      clearTimeout(rt); rt = setTimeout(function () { splitLines(h); }, 150);
+    });
+  }
+  // Hover roll on buttons: each letter slides up 12ms apart and a copy rolls in (400ms, move curve).
+  function roll(btn) {
+    var text = btn.textContent.trim();
+    if (!text) return;
+    btn.textContent = "";
+    btn.appendChild(el("span", { "class": "visually-hidden" }, text));
+    var wrap = el("span", { "class": "roll", "aria-hidden": "true" });
+    Array.from(text).forEach(function (c, i) {
+      var ch = el("span", { "class": "ch", "data-c": c }, c);
+      ch.style.setProperty("--i", i);
+      wrap.appendChild(ch);
+    });
+    btn.appendChild(wrap);
+  }
+
+  if (motionOn) document.documentElement.classList.add("motion");
+  $$("[data-roll]").forEach(roll);
+  $$("[data-reveal]").forEach(function (n) {
+    var d = Number(n.getAttribute("data-delay") || 0);
+    if (d) n.style.setProperty("--d", d + "ms");
+    revealOnce(n, function () { requestAnimationFrame(function () { n.classList.add("in"); }); });
+  });
+  $$("[data-reveal-lines]").forEach(revealLines);
+  [$("[data-events]"), $("[data-spot-list]")].forEach(function (list) {
+    if (!list) return;
+    var items = $$(":scope > li", list);
+    items.forEach(function (li, i) { li.classList.add("reveal-row"); li.style.setProperty("--d", (i * 40) + "ms"); });
+    revealOnce(list, function () { requestAnimationFrame(function () { items.forEach(function (li) { li.classList.add("in"); }); }); });
+  });
+  var heroTitle = $(".hero-title"), heroRules = $(".hero-rules");
+  requestAnimationFrame(function () {
+    if (heroRules) heroRules.classList.add("in");
+    if (heroTitle) setTimeout(function () { heroTitle.classList.add("in"); }, 120);
+  });
+  $$("[data-count]").forEach(countUp);
 
   // ---- Credits ----
   function renderCredits() {

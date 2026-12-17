@@ -32,6 +32,64 @@
     }
   }
 
+
+  // ---- Media helpers ----
+  var MEDIA = S.media || {};
+  var credits = [];
+  function addCredit(text, url) {
+    if (!text || credits.some(function (c) { return c.text === text; })) return;
+    credits.push({ text: text, url: url });
+  }
+  function figure(img, cls) {
+    var f = el("figure", { "class": cls || "photo" });
+    var i = el("img", { src: img.src, alt: img.alt || "", loading: "lazy", decoding: "async" });
+    i.addEventListener("error", function () {
+      f.hidden = true;
+      var band = f.closest(".gallery-band");
+      if (band && !band.querySelector("figure:not([hidden])")) band.hidden = true;
+    });
+    f.appendChild(i);
+    if (img.credit === "AI") addCredit(MEDIA.aiNote);
+    else addCredit(img.credit, img.url);
+    return f;
+  }
+
+  // ---- Hero video ----
+  var vid = $("[data-hero-video]"), vbtn = $("[data-hero-toggle]");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (vid && MEDIA.hero) {
+    var h = MEDIA.hero;
+    var portrait = window.matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
+    var list = portrait && h.mobile ? h.mobile : h.desktop;
+    vid.poster = portrait && h.mobilePoster ? h.mobilePoster : h.poster;
+    list.forEach(function (src) {
+      vid.appendChild(el("source", { src: src, type: /\.webm$/.test(src) ? "video/webm" : "video/mp4" }));
+    });
+    addCredit(h.credit);
+    function setBtn(playing) {
+      vbtn.textContent = playing ? "Pause video" : "Play video";
+      vbtn.setAttribute("aria-pressed", String(!playing));
+    }
+    if (reduce) { setBtn(false); }
+    else {
+      vid.autoplay = true;
+      var pr = vid.play(); if (pr && pr.catch) pr.catch(function () { setBtn(false); });
+    }
+    vbtn.addEventListener("click", function () {
+      if (vid.paused) { vid.play(); setBtn(true); } else { vid.pause(); setBtn(false); }
+    });
+    vid.addEventListener("error", function () { vbtn.hidden = true; }, true);
+  } else if (vbtn) { vbtn.hidden = true; }
+
+  // ---- Gallery + section photos ----
+  var gal = $("[data-gallery]");
+  if (gal) (MEDIA.gallery || []).forEach(function (img) { gal.appendChild(figure(img, "gallery-item")); });
+  var youth = $("[data-photo='youth']");
+  if (youth && MEDIA.youth) {
+    var yf = figure(MEDIA.youth, "photo");
+    youth.replaceWith(yf); yf.classList.add("involve-photo");
+  }
+
   // ---- Mobile nav ----
   var toggle = $(".nav-toggle"), nav = $("#site-nav");
   if (toggle && nav) {
@@ -147,11 +205,23 @@
     if (!s) return;
     Object.keys(pins).forEach(function (k) { pins[k].classList.toggle("active", k === id); });
     Object.keys(chips).forEach(function (k) { chips[k].setAttribute("aria-pressed", String(k === id)); });
+    var ph = $("[data-spot-photo]");
+    if (ph) {
+      ph.innerHTML = "";
+      if (s.photo) {
+        var im = el("img", { src: s.photo.src, alt: s.photo.alt, decoding: "async" });
+        im.addEventListener("error", function () { ph.hidden = true; });
+        ph.appendChild(im);
+        ph.appendChild(el("figcaption", {}, s.photo.credit));
+        ph.hidden = false;
+      } else { ph.hidden = true; }
+    }
     body.innerHTML = "";
     body.appendChild(el("p", { "class": "spot-kicker" }, s.kicker));
     body.appendChild(el("h3", {}, s.name));
     body.appendChild(el("p", {}, s.text));
   }
+  spots.forEach(function (s) { if (s.photo) addCredit(s.photo.credit, s.photo.url); });
   if (pinLayer) {
     spots.forEach(function (s) {
       var g = document.createElementNS(NS, "g");
@@ -183,6 +253,7 @@
   var ev = $("[data-events]");
   (S.events || []).forEach(function (e) {
     var card = el("article", { "class": "event" });
+    if (e.image) card.appendChild(figure(e.image, "event-photo"));
     card.appendChild(el("p", { "class": "event-when" }, e.when));
     card.appendChild(el("h3", {}, e.title));
     card.appendChild(el("p", { "class": "event-where" }, e.where));
@@ -256,4 +327,12 @@
     });
   }
 
+  // ---- Credits ----
+  var cl = $("[data-credits]");
+  if (cl) credits.forEach(function (c) {
+    var li = el("li");
+    if (c.url) { var a = el("a", { href: c.url, target: "_blank", rel: "noopener" }, c.text); li.appendChild(a); }
+    else li.textContent = c.text;
+    cl.appendChild(li);
+  });
 })();

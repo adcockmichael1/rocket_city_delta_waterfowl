@@ -39,19 +39,31 @@
   <main id="main">
     <!-- HERO -->
     <section class="hero" id="top">
-      <div class="wrap hero-inner">
-        <div class="hero-logo">
+      <video class="hero-media" muted loop playsinline preload="metadata"
+             poster="assets/media/rcdw-hero-poster.jpg" aria-hidden="true" data-hero-video></video>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="wrap hero-overlay">
+        <p class="eyebrow eyebrow-light">Huntsville, Alabama</p>
+        <h1>More ducks. More duck hunters. Launched from the Rocket City.</h1>
+        <div class="hero-actions">
+          <a class="btn" href="#tickets" data-link="tickets">Get Banquet Tickets</a>
+          <a class="btn btn-ghost" href="#" data-link="join">Become a Member</a>
+        </div>
+      </div>
+      <button class="hero-toggle" type="button" data-hero-toggle aria-pressed="false">Pause video</button>
+    </section>
+
+    <!-- INTRO -->
+    <section class="intro" aria-label="About the Rocket City Chapter">
+      <div class="wrap intro-inner">
+        <div class="intro-logo">
           <img src="assets/rocket-city-chapter-logo.jpg" width="1064" height="1124"
                alt="Delta Waterfowl Rocket City Chapter logo: a duck in flight and a launching rocket inside the outline of Alabama, above the Delta Waterfowl wordmark">
         </div>
-        <div class="hero-copy">
-          <p class="eyebrow">Huntsville, Alabama</p>
-          <h1>More ducks. More duck hunters. Launched from the Rocket City.</h1>
-          <p class="lede">We're the North Alabama chapter of Delta Waterfowl, The Duck Hunters Organization™. Every dollar raised at our events goes to work producing ducks and securing the future of waterfowl hunting.</p>
-          <div class="hero-actions">
-            <a class="btn" href="#tickets" data-link="tickets">Get Banquet Tickets</a>
-            <a class="btn btn-outline" href="#" data-link="join">Become a Member</a>
-          </div>
+        <div class="intro-copy">
+          <h2>The North Alabama chapter of Delta Waterfowl</h2>
+          <p class="lede">We're the Huntsville-based chapter of Delta Waterfowl, The Duck Hunters Organization™. Every dollar raised at our events goes to work producing ducks and securing the future of waterfowl hunting.</p>
+          <a class="btn btn-outline" href="#about">What Delta Does</a>
         </div>
       </div>
     </section>
@@ -145,6 +157,14 @@
       </div>
     </section>
 
+    <!-- GALLERY -->
+    <section class="gallery-band" aria-labelledby="gallery-title">
+      <div class="wrap">
+        <h2 id="gallery-title" class="visually-hidden">From the marsh</h2>
+        <div class="gallery" data-gallery></div>
+      </div>
+    </section>
+
     <!-- FLYWAY MAP -->
     <section class="section section-alt" id="flyway" aria-labelledby="flyway-title">
       <div class="wrap">
@@ -177,6 +197,7 @@
             <p class="map-note">Simplified map, not to scale.</p>
           </div>
           <div class="spot-card" aria-live="polite">
+            <figure class="spot-photo" data-spot-photo hidden></figure>
             <div data-spot-body>
               <p class="spot-kicker">Select a location</p>
               <h3>Tap a pin to explore</h3>
@@ -217,6 +238,7 @@
     <section class="section" id="volunteer" aria-labelledby="volunteer-title">
       <div class="wrap get-involved">
         <div>
+          <figure class="involve-photo" data-photo="youth"></figure>
           <p class="eyebrow">Get Involved</p>
           <h2 id="volunteer-title">Join the Launch Crew</h2>
           <p>Our committee is made up of North Alabama hunters who give a few evenings a year to make banquet night happen. No experience needed. If you can sell tickets, haul a table, run a check-in desk, or talk ducks with a stranger, we've got a spot for you.</p>
@@ -311,6 +333,10 @@
     </div>
     <div class="wrap legal">
       <p>Delta Waterfowl and the Delta Waterfowl logo are trademarks of the Delta Waterfowl Foundation and are used by the Rocket City Chapter with permission. Proceeds from chapter events support the Delta Waterfowl Foundation.</p>
+      <details class="credits">
+        <summary>Photo and video credits</summary>
+        <ul data-credits></ul>
+      </details>
       <p>&copy; <span data-year></span> Rocket City Chapter of Delta Waterfowl.</p>
     </div>
   </footer>

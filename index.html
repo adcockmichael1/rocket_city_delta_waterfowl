@@ -215,46 +215,36 @@
       <div class="wrap">
         <div class="split-head">
           <h2 id="flyway-title" data-reveal-lines>The North Alabama flyway</h2>
-          <p>Huntsville sits right on the Tennessee River. Every winter, ducks stack up on the refuges, reservoirs, and WMAs of the Tennessee Valley. Pick a spot to learn more.</p>
+          <p>Huntsville sits right on the Tennessee River. Every winter, ducks stack up on the refuges, reservoirs, and WMAs of the Tennessee Valley. Tap a spot on the map to learn more.</p>
         </div>
 
-        <div class="flyway" data-reveal>
-          <div class="map-wrap">
-            <svg class="map" viewBox="0 0 640 400" role="img" aria-labelledby="map-title map-desc">
-              <title id="map-title">Schematic map of North Alabama waterfowl areas</title>
-              <desc id="map-desc">A simplified map of the Tennessee River through North Alabama showing Huntsville and nearby public waterfowl areas. Not to scale.</desc>
-              <defs>
-                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                  <path d="M40 0 L0 0 0 40" fill="none" class="map-grid"/>
-                </pattern>
-              </defs>
-              <rect x="0" y="0" width="640" height="400" class="map-land"/>
-              <rect x="0" y="0" width="640" height="400" fill="url(#grid)"/>
-              <line x1="0" y1="6" x2="640" y2="6" class="map-border"/>
-              <text x="12" y="22" class="map-label-caps">Tennessee</text>
-              <text x="12" y="388" class="map-label-caps">Alabama</text>
-              <!-- Tennessee River (schematic): enters from NE near Stevenson, down through Guntersville, NW past Huntsville/Decatur, west toward the Shoals -->
-              <path class="map-river" d="M640,8 C610,30 560,110 500,170 C460,215 430,255 412,282 C395,300 360,258 330,215 C310,192 250,180 175,168 C130,160 80,110 40,90 C20,82 10,80 0,80"/>
-              <path class="map-lake" d="M392,262 C410,248 440,262 446,284 C452,306 420,318 400,304 C386,294 380,274 392,262 Z"/>
-              <text x="470" y="96" class="map-label-river" transform="rotate(-48 470 96)">Tennessee River</text>
-              <text x="8" y="70" class="map-label-sm">toward the Shoals</text>
-              <text x="160" y="196" class="map-label-sm">Decatur</text>
-              <text x="456" y="318" class="map-label-sm">Guntersville</text>
-              <text x="548" y="168" class="map-label-sm">Scottsboro</text>
-              <g class="map-compass" transform="translate(604,356)">
-                <path d="M0,-18 L5,0 L0,-4 L-5,0 Z"/>
-                <text y="14" text-anchor="middle">N</text>
-              </g>
-              <g data-pins></g>
-            </svg>
-            <p class="map-note">Simplified map, not to scale.</p>
+        <div class="satmap" data-reveal>
+          <div class="satmap-frame" data-satmap>
+            <img class="satmap-img" data-satmap-img width="2000" height="1063" alt="" decoding="async">
+            <div class="satmap-towns" data-satmap-towns aria-hidden="true"></div>
+            <div class="satmap-pins" data-pins></div>
+            <div class="satmap-scale" aria-hidden="true"><span class="bar" data-scale-bar></span><span>10 mi</span></div>
+            <div class="satmap-north" aria-hidden="true"><span>N</span></div>
           </div>
-          <div class="spot-card" aria-live="polite">
-            <figure class="spot-photo" data-spot-photo hidden></figure>
+          <p class="satmap-credit" data-satmap-credit></p>
+        </div>
+
+        <div class="spot-panel" aria-live="polite">
+          <ol class="spot-tabs" data-spot-list aria-label="Areas on the map"></ol>
+          <div class="spot-detail">
+            <div class="spot-media">
+              <figure class="spot-figure" data-spot-figure>
+                <img data-spot-img alt="" decoding="async">
+                <figcaption data-spot-caption></figcaption>
+              </figure>
+              <div class="spot-view" role="group" aria-label="Image view" data-spot-view>
+                <button type="button" data-view="sat" aria-pressed="true">Satellite</button>
+                <button type="button" data-view="photo" aria-pressed="false">Photo</button>
+              </div>
+            </div>
             <div class="spot-body" data-spot-body></div>
-            <ol class="spot-list" data-spot-list></ol>
-            <p class="fine-print">Seasons, permits, draws, and closed sanctuary areas change every year. Check current rules with the <a href="https://www.outdooralabama.com/" rel="noopener" target="_blank">Alabama Department of Conservation and Natural Resources</a> and the U.S. Fish &amp; Wildlife Service before you hunt.</p>
           </div>
+          <p class="fine-print">Seasons, permits, draws, and closed sanctuary areas change every year. Check current rules with the <a href="https://www.outdooralabama.com/" rel="noopener" target="_blank">Alabama Department of Conservation and Natural Resources</a> and the U.S. Fish &amp; Wildlife Service before you hunt.</p>
         </div>
       </div>
     </section>

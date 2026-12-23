@@ -29,6 +29,13 @@ Section layouts follow GetLayers compositions: altitude-hero and altitude-stats 
 
 Colors and fonts stay Delta's. There are no glow or glitch effects, and everything is shown instantly when the visitor has reduced motion turned on.
 
+## Flyway map
+
+The North Alabama map is a cloud-free Sentinel-2 satellite image from October 15, 2025, stored in `assets/media/sat/`. Each of the five areas also has its own close-up.
+- **Pins and facts:** the pin positions (`mx`/`my`, as % of the image), facts and official links are in `spots` in `js/config.js`.
+- **Credit:** the imagery is free to use, as long as the line "contains modified Copernicus Sentinel data" stays on the page.
+- **Accuracy:** the facts were checked against official sources (USFWS, ADCNR) in December 2026. Rules change every season, so re-check the "Good to know" lines each year.
+
 ## Migration globe
 
 The "From Delta Marsh to the Rocket City" section uses the GetLayers Dot Globe engine ("Paper" look), recolored to Delta navy. The flight path draws from Delta Marsh, Manitoba to Huntsville as you scroll.

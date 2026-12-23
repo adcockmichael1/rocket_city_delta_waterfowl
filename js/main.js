@@ -158,57 +158,94 @@
     }
   }
 
-  // ---- Flyway map ----
-  var spots = S.spots || [];
-  var pinLayer = $("[data-pins]"), spotBody = $("[data-spot-body]"), spotList = $("[data-spot-list]"), spotPhoto = $("[data-spot-photo]");
-  var NS = "http://www.w3.org/2000/svg";
-  var pins = {}, rows = {};
-  function svg(tag, attrs) { var n = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); return n; }
+  // ---- Flyway map (Sentinel-2 satellite image with pins and an info panel) ----
+  var spots = S.spots || [], MAP = S.mapImage || {};
+  var mapImg = $("[data-satmap-img]"), pinLayer = $("[data-pins]"), townLayer = $("[data-satmap-towns]");
+  var spotBody = $("[data-spot-body]"), spotList = $("[data-spot-list]"), figImg = $("[data-spot-img]"), figCap = $("[data-spot-caption]");
+  var viewGroup = $("[data-spot-view]"), panel = $(".spot-panel");
+  var pins = {}, tabs = {}, current = null, view = "sat", photoOk = {};
+  var satCaption = "Satellite view, October 2025. Contains modified Copernicus Sentinel data.";
+  if (mapImg && MAP.src) {
+    mapImg.src = MAP.src;
+    if (MAP.srcSmall) { mapImg.srcset = MAP.srcSmall + " 1200w, " + MAP.src + " 2000w"; mapImg.sizes = "(max-width: 1240px) 100vw, 1200px"; }
+    mapImg.alt = MAP.alt || "";
+    addCredit(MAP.credit, "https://dataspace.copernicus.eu/");
+    var mc = $("[data-satmap-credit]"); if (mc) mc.textContent = MAP.credit;
+    (MAP.towns || []).forEach(function (t) {
+      var n = el("span", { "class": "town" }, t.name);
+      n.style.left = t.mx + "%"; n.style.top = t.my + "%";
+      townLayer.appendChild(n);
+    });
+    var scale = $(".satmap-scale");
+    if (scale && MAP.milesWide) scale.style.width = (10 / MAP.milesWide * 100) + "%";
+  }
   function shortName(s) { return s.name.replace(" National Wildlife Refuge", " NWR"); }
-  function showSpot(id) {
+  function setView(v) {
+    var s = current;
+    if (!s) return;
+    if (v === "photo" && !(s.photo && photoOk[s.id])) v = "sat";
+    view = v;
+    $$("button", viewGroup).forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === v)); });
+    var useSat = v === "sat";
+    figImg.src = useSat ? s.sat : s.photo.src;
+    figImg.alt = useSat ? "Satellite view of " + s.name + "." : s.photo.alt;
+    figCap.textContent = useSat ? satCaption : s.photo.credit;
+  }
+  function showSpot(id, fromUser) {
     var s = spots.filter(function (x) { return x.id === id; })[0];
     if (!s) return;
-    Object.keys(pins).forEach(function (k) { pins[k].classList.toggle("active", k === id); });
-    Object.keys(rows).forEach(function (k) { rows[k].setAttribute("aria-pressed", String(k === id)); });
-    spotPhoto.innerHTML = "";
-    spotPhoto.hidden = true;
-    if (s.photo) {
-      var im = el("img", { src: s.photo.src, alt: s.photo.alt, decoding: "async" });
-      im.addEventListener("load", function () { spotPhoto.hidden = false; });
-      spotPhoto.appendChild(im);
-      spotPhoto.appendChild(el("figcaption", {}, s.photo.credit));
-    }
+    current = s;
+    Object.keys(pins).forEach(function (k) { pins[k].setAttribute("aria-pressed", String(k === id)); pins[k].classList.toggle("active", k === id); });
+    Object.keys(tabs).forEach(function (k) { tabs[k].setAttribute("aria-pressed", String(k === id)); });
+    viewGroup.hidden = !(s.photo && photoOk[s.id]);
+    setView(viewGroup.hidden ? "sat" : view);
     spotBody.innerHTML = "";
     spotBody.appendChild(el("p", { "class": "spot-kicker" }, s.kicker));
     spotBody.appendChild(el("h3", {}, s.name));
-    spotBody.appendChild(el("p", {}, s.text));
+    spotBody.appendChild(el("p", { "class": "spot-text" }, s.text));
+    if (s.facts && s.facts.length) {
+      var dl = el("dl", { "class": "spot-facts" });
+      s.facts.forEach(function (f) { var row = el("div"); row.appendChild(el("dt", {}, f[0])); row.appendChild(el("dd", {}, f[1])); dl.appendChild(row); });
+      spotBody.appendChild(dl);
+    }
+    if (s.link) {
+      var a = el("a", { "class": "text-link", href: s.link.url, target: "_blank", rel: "noopener" }, s.link.label);
+      a.appendChild(arrow());
+      spotBody.appendChild(a);
+    }
+    if (fromUser && window.innerWidth < 900 && panel) {
+      var r = panel.getBoundingClientRect();
+      if (r.top > window.innerHeight * 0.6) panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
   }
+  if (viewGroup) viewGroup.addEventListener("click", function (e) { var b = e.target.closest("[data-view]"); if (b) setView(b.getAttribute("data-view")); });
   spots.forEach(function (s, i) {
     if (s.photo) {
       var probe = new Image();
-      probe.onload = function () { addCredit(s.photo.credit, s.photo.url); renderCredits(); };
+      probe.onload = function () {
+        photoOk[s.id] = true; addCredit(s.photo.credit, s.photo.url); renderCredits();
+        if (current && current.id === s.id) viewGroup.hidden = false;
+      };
       probe.src = s.photo.src;
     }
     var n = String(i + 1);
-    if (pinLayer) {
-      var g = svg("g", { "class": "pin", transform: "translate(" + s.x + "," + s.y + ")", tabindex: "0", role: "button", "aria-label": n + ". " + s.name });
-      g.appendChild(svg("circle", { r: "20", "class": "pin-hit" }));
-      g.appendChild(svg("circle", { r: "11", "class": "pin-bg" }));
-      var num = svg("text", { "class": "pin-num", "text-anchor": "middle", y: "4" }); num.textContent = n; g.appendChild(num);
-      var lbl = svg("text", { "class": "pin-label", x: "17", y: "-10" }); lbl.textContent = shortName(s); g.appendChild(lbl);
-      g.addEventListener("click", function () { showSpot(s.id); });
-      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showSpot(s.id); } });
-      pinLayer.appendChild(g);
-      pins[s.id] = g;
+    if (pinLayer && s.mx != null) {
+      var pin = el("button", { type: "button", "class": "pin" + (s.mx > 72 ? " pin-left" : "") + (s.type === "home" ? " pin-home" : ""), "aria-pressed": "false", "aria-label": n + ". " + s.name });
+      pin.style.left = s.mx + "%"; pin.style.top = s.my + "%";
+      pin.appendChild(el("span", { "class": "pin-dot", "aria-hidden": "true" }, n));
+      pin.appendChild(el("span", { "class": "pin-label", "aria-hidden": "true" }, shortName(s)));
+      pin.addEventListener("click", function () { showSpot(s.id, true); });
+      pinLayer.appendChild(pin);
+      pins[s.id] = pin;
     }
     if (spotList) {
       var li = el("li");
       var btn = el("button", { type: "button", "aria-pressed": "false" });
       btn.appendChild(el("span", { "class": "n", "aria-hidden": "true" }, n));
       btn.appendChild(el("span", {}, shortName(s)));
-      btn.addEventListener("click", function () { showSpot(s.id); });
+      btn.addEventListener("click", function () { showSpot(s.id, false); });
       li.appendChild(btn); spotList.appendChild(li);
-      rows[s.id] = btn;
+      tabs[s.id] = btn;
     }
   });
   if (spots.length) showSpot(spots[0].id);
@@ -403,7 +440,7 @@
     revealOnce(n, function () { requestAnimationFrame(function () { n.classList.add("in"); }); });
   });
   $$("[data-reveal-lines]").forEach(revealLines);
-  [$("[data-events]"), $("[data-spot-list]")].forEach(function (list) {
+  [$("[data-events]")].forEach(function (list) {
     if (!list) return;
     var items = $$(":scope > li", list);
     items.forEach(function (li, i) { li.classList.add("reveal-row"); li.style.setProperty("--d", (i * 40) + "ms"); });
@@ -415,17 +452,6 @@
     if (heroTitle) setTimeout(function () { heroTitle.classList.add("in"); }, 120);
   });
   $$("[data-count]").forEach(countUp);
-  // Flyway map: the river draws in like the globe's flight path.
-  var river = $(".map-river");
-  if (river && motionOn && river.getTotalLength) {
-    var len = Math.ceil(river.getTotalLength());
-    river.style.strokeDasharray = len;
-    river.style.strokeDashoffset = len;
-    revealOnce($(".map"), function () {
-      river.style.transition = "stroke-dashoffset 2.2s cubic-bezier(.65,0,.35,1)";
-      requestAnimationFrame(function () { river.style.strokeDashoffset = "0"; });
-    });
-  }
 
   // ---- Migration globe (GetLayers Dot Globe, loaded only when the section is near) ----
   (function () {

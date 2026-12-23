@@ -83,36 +83,91 @@ window.SITE = {
   ],
 
   // Map pins. x/y are positions on the 640x400 schematic map.
+  // North Alabama map. mx/my are % positions on the satellite image (assets/media/sat/).
+  // Facts were checked against official sources in December 2026. Rules change
+  // every season, so keep the "Good to know" lines general and point to the official page.
+  mapImage: {
+    src: "assets/media/sat/north-alabama-2000.jpg",
+    srcSmall: "assets/media/sat/north-alabama-1200.jpg",
+    alt: "Satellite image of North Alabama showing Huntsville, the Tennessee River through Wheeler Lake, and Lake Guntersville.",
+    credit: "Satellite imagery: contains modified Copernicus Sentinel data (2025), processed by the chapter",
+    milesWide: 86.4,
+    towns: [
+      { name: "Athens", mx: 19.19, my: 20.49 },
+      { name: "Decatur", mx: 18.54, my: 49.76 },
+      { name: "Madison", mx: 33.69, my: 35.46 },
+      { name: "Scottsboro", mx: 80.88, my: 39.13 },
+      { name: "Arab", mx: 50.3, my: 90.88 }
+    ]
+  },
   spots: [
     {
-      id: "huntsville", name: "Huntsville", type: "home", x: 307, y: 120,
+      id: "huntsville", name: "Huntsville", type: "home", mx: 44.49, my: 30.89,
+      sat: "assets/media/sat/huntsville.jpg",
       photo: { src: "assets/media/07-map-huntsville-saturn-v.jpg", alt: "Saturn V rocket on display in the Davidson Center for Space Exploration at the U.S. Space & Rocket Center in Huntsville, Alabama.", credit: "Saturn V at the U.S. Space & Rocket Center: Antony-22, CC BY-SA 4.0, via Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:Saturn_V_of_U.S._Space_%26_Rocket_Center_2025b.jpg" },
-      kicker: "Home base",
-      text: "The Rocket City. Our chapter is based here, with the Tennessee River just south of town and good duck water in every direction."
+      kicker: "Home base · Madison County",
+      text: "The Rocket City. Our chapter is based here, with Wheeler Lake on the Tennessee River along the south side of town and good duck water in every direction.",
+      facts: [
+        ["Chapter", "Rocket City Chapter of Delta Waterfowl"],
+        ["On the river", "Wheeler Lake, the stretch of the Tennessee between Guntersville Dam and Wheeler Dam"],
+        ["Nearby", "Wheeler NWR, Swan Creek, Lake Guntersville and the Jackson County areas"]
+      ]
     },
     {
-      id: "wheeler", name: "Wheeler National Wildlife Refuge", type: "spot", x: 236, y: 186,
+      id: "wheeler", name: "Wheeler National Wildlife Refuge", type: "spot", mx: 20.49, my: 58.32,
+      sat: "assets/media/sat/wheeler.jpg",
       photo: { src: "assets/media/07-map-wheeler-nwr.jpg", alt: "Whooping cranes wading in a flooded holding pen at Wheeler National Wildlife Refuge near Decatur, Alabama.", credit: "Whooping cranes at Wheeler NWR: U.S. Fish and Wildlife Service Southeast Region, public domain, via Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:WhoopingCranesInHoldingPen2_(6852832677).jpg" },
-      kicker: "Decatur area · Tennessee River",
-      text: "One of the best-known wintering areas for ducks and geese in the Southeast. Parts of the refuge are closed sanctuary, so know the boundaries and refuge rules before you go."
+      kicker: "Decatur · Wheeler Lake",
+      text: "Set aside in 1938 as a wintering area for ducks, geese and other migratory birds. Thousands of waterfowl and cranes still winter here every year.",
+      facts: [
+        ["Managed by", "U.S. Fish and Wildlife Service"],
+        ["Size", "About 35,000 acres in Morgan, Limestone and Madison counties"],
+        ["Distance", "About 24 miles southwest of downtown Huntsville"],
+        ["Good to know", "Parts of the refuge are closed waterfowl sanctuary in winter. Check refuge hunting rules and maps first."]
+      ],
+      link: { label: "Refuge website", url: "https://www.fws.gov/refuge/wheeler" }
     },
     {
-      id: "swancreek", name: "Swan Creek WMA", type: "spot", x: 150, y: 150,
+      id: "swancreek", name: "Swan Creek WMA", type: "spot", mx: 17.68, my: 39.71,
+      sat: "assets/media/sat/swancreek.jpg",
       photo: { src: "assets/media/07-map-swan-creek-substitute-decatur-wheeler-lake.jpg", alt: "View of Wheeler Lake on the Tennessee River from a lakeside viewpoint in Decatur, Alabama.", credit: "Wheeler Lake from Decatur (nearby view, not Swan Creek WMA itself): National Trails Office, U.S. National Park Service, public domain, via Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:A_viewpoint,_near_railroad_tracks,_overlooking_Wheeler_Lake_in_Decatur,_Alabama_(78ac9754-fb11-4827-91e2-6e18c6ec329b).JPG" },
-      kicker: "Limestone County · Tennessee River",
-      text: "Public waterfowl ground along Wheeler Lake between Decatur and Athens. Popular, close to Huntsville, and worth scouting early."
+      kicker: "Tanner · Limestone County",
+      text: "State waterfowl ground on Wheeler Lake between Decatur and Athens. Close to Huntsville, popular, and worth scouting early.",
+      facts: [
+        ["Managed by", "Alabama Department of Conservation and Natural Resources"],
+        ["Size", "About 8,870 acres"],
+        ["Distance", "About 23 miles west of downtown Huntsville"],
+        ["Good to know", "Needs a WMA license and HIP certification. The dewatering unit is hunted by limited quota draw."]
+      ],
+      link: { label: "Alabama WMA info", url: "https://www.outdooralabama.com/WMARules" }
     },
     {
-      id: "guntersville", name: "Lake Guntersville", type: "spot", x: 418, y: 280,
+      id: "guntersville", name: "Lake Guntersville", type: "spot", mx: 63.93, my: 86.53,
+      sat: "assets/media/sat/guntersville.jpg",
       photo: { src: "assets/media/07-map-lake-guntersville.jpg", alt: "Shallow, grassy backwater on Lake Guntersville in North Alabama under a blue sky with pine and hardwood shorelines.", credit: "Lake Guntersville: KyleRobles, CC BY-SA 4.0, via Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:Lake_Guntersville,_Alabama.jpg" },
       kicker: "Marshall County · Tennessee River",
-      text: "Alabama's largest lake. Big water, lots of grass, and wintering divers and puddle ducks. Check TVA and state rules for the area you plan to hunt."
+      text: "Alabama's largest lake. Big water, lots of grass, and wintering divers and puddle ducks.",
+      facts: [
+        ["Managed by", "Tennessee Valley Authority reservoir (dam finished in 1939)"],
+        ["Size", "About 69,000 acres of water"],
+        ["Distance", "About 31 miles southeast of downtown Huntsville"],
+        ["Good to know", "Hunting is off-limits on some TVA land, like dam reservations. Check TVA and state rules for the spot you plan to hunt."]
+      ],
+      link: { label: "Lake info (ADCNR)", url: "https://www.outdooralabama.com/reservoirs/lake-guntersville" }
     },
     {
-      id: "mudcreek", name: "Mud Creek WMA", type: "spot", x: 530, y: 128,
+      id: "mudcreek", name: "Mud Creek WMA", type: "spot", mx: 93.1, my: 20.57,
+      sat: "assets/media/sat/mudcreek.jpg",
       photo: { src: "assets/media/07-map-mud-creek-substitute-guntersville-aerial.jpg", alt: "Aerial view facing northeast over Lake Guntersville and the Tennessee River in North Alabama.", credit: "Lake Guntersville aerial (nearby view, not Mud Creek WMA itself): formulanone, CC BY-SA 2.0, via Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:Lake_Guntersville_Aerial_-_Facing_Northeast_-_January_2015_(43293636214).jpg" },
-      kicker: "Jackson County · Guntersville Reservoir",
-      text: "Backwater sloughs and flooded timber in the upper reaches of Guntersville Reservoir, northeast of Scottsboro."
+      kicker: "Jackson County · Upper Guntersville Reservoir",
+      text: "Backwater sloughs and flooded timber on the upper end of Guntersville Reservoir, northeast of Scottsboro. One of three Jackson County waterfowl areas, with Crow Creek and Raccoon Creek.",
+      facts: [
+        ["Managed by", "Alabama Department of Conservation and Natural Resources"],
+        ["Size", "About 8,000 acres"],
+        ["Distance", "About 42 miles east of downtown Huntsville"],
+        ["Good to know", "The Jackson County waterfowl areas have their own rules, including a shell limit. The dewatering unit runs on its own schedule."]
+      ],
+      link: { label: "Alabama WMA info", url: "https://www.outdooralabama.com/WMARules" }
     }
   ]
 };

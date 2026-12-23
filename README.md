@@ -29,6 +29,21 @@ Section layouts follow GetLayers compositions: altitude-hero and altitude-stats 
 
 Colors and fonts stay Delta's. There are no glow or glitch effects, and everything is shown instantly when the visitor has reduced motion turned on.
 
+## Migration globe
+
+The "From Delta Marsh to the Rocket City" section uses the GetLayers Dot Globe engine ("Paper" look), recolored to Delta navy. The flight path draws from Delta Marsh, Manitoba to Huntsville as you scroll.
+- **Desktop:** the section pins in place while you scroll through it.
+- **Phones:** the flight plays once when the globe comes into view.
+- **Loading:** `assets/js/globe.js` (about 180 KB gzipped, three.js included) only loads when a visitor gets near the section.
+- **Fallback:** browsers without WebGL see `assets/media/migration-globe.jpg` instead.
+
+Source is in `src/globe/`. `entry.ts` is ours; the other files are the GetLayers engine, copied unchanged. To rebuild:
+
+```
+npm i three@0.158.0 esbuild
+npx esbuild src/globe/entry.ts --bundle --minify --format=iife --outfile=assets/js/globe.js
+```
+
 ## Brand compliance
 
 Built to the Delta Waterfowl Brand Style Guide (2023 v2.0):

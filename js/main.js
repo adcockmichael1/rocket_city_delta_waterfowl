@@ -415,6 +415,75 @@
     if (heroTitle) setTimeout(function () { heroTitle.classList.add("in"); }, 120);
   });
   $$("[data-count]").forEach(countUp);
+  // Flyway map: the river draws in like the globe's flight path.
+  var river = $(".map-river");
+  if (river && motionOn && river.getTotalLength) {
+    var len = Math.ceil(river.getTotalLength());
+    river.style.strokeDasharray = len;
+    river.style.strokeDashoffset = len;
+    revealOnce($(".map"), function () {
+      river.style.transition = "stroke-dashoffset 2.2s cubic-bezier(.65,0,.35,1)";
+      requestAnimationFrame(function () { river.style.strokeDashoffset = "0"; });
+    });
+  }
+
+  // ---- Migration globe (GetLayers Dot Globe, loaded only when the section is near) ----
+  (function () {
+    var track = $("[data-migration]"), box = $("[data-globe]");
+    if (!track || !box) return;
+    var legs = $$("[data-leg]", track);
+    var desk = window.matchMedia("(min-width: 901px)");
+    var canWebGL = (function () { try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (e) { return false; } })();
+    var sticky = function () { return desk.matches && !reduce && canWebGL; };
+    var setSticky = function () { document.documentElement.classList.toggle("js-sticky", sticky()); };
+    setSticky();
+    var handle = null, played = false;
+    function scrollProgress() {
+      var r = track.getBoundingClientRect(), stick = $(".migration-sticky", track);
+      var run = r.height - stick.offsetHeight;
+      return run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 1;
+    }
+    function legsFor(p) {
+      var at = p < 0.36 ? 0 : p < 0.7 ? 1 : 2;
+      legs.forEach(function (li, i) { li.classList.toggle("active", i === at); li.classList.toggle("done", i < at); });
+    }
+    function update() {
+      if (!handle) return;
+      if (sticky()) { var p = scrollProgress(); handle.setProgress(p); legsFor(p); }
+    }
+    function playThrough() {
+      // Phones and tablets: no pinned scroll, the flight plays once when the globe is in view.
+      if (played) return; played = true;
+      if (reduce) { handle.setProgress(1); return; }
+      var t0 = performance.now();
+      (function step(now) {
+        var k = Math.min(1, (now - t0) / 3200);
+        handle.setProgress(k);
+        if (k < 1) requestAnimationFrame(step);
+      })(t0);
+    }
+    function start() {
+      if (!window.RCGlobe) return;
+      try {
+        handle = window.RCGlobe.mount(box, $("canvas", box), { labels: { from: $("[data-globe-from]", box), to: $("[data-globe-to]", box) } });
+      } catch (e) { return; }
+      box.classList.add("live");
+      if (sticky()) update();
+      else { handle.setProgress(0); revealOnce(box, playThrough); }
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", function () { setSticky(); if (sticky()) update(); else if (played) handle.setProgress(1); else revealOnce(box, playThrough); });
+    }
+    if (!canWebGL || !("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      var sc = document.createElement("script");
+      sc.src = "assets/js/globe.js";
+      sc.onload = start;
+      document.body.appendChild(sc);
+    }, { rootMargin: "800px 0px" });
+    io.observe(track);
+  })();
 
   // ---- Credits ----
   function renderCredits() {
